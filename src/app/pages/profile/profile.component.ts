@@ -1,3 +1,4 @@
+import { NoahPageHeadingComponent } from '@dandy1103/ui';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -41,8 +42,8 @@ const STATUS_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-profile',
   standalone: true,
+  imports: [NoahPageHeadingComponent],
   templateUrl: './profile.component.html',
-  styleUrl: './profile.component.scss',
 })
 export class ProfileComponent {
   private readonly http = inject(HttpClient);

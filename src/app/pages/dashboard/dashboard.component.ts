@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { NoahButtonComponent, NoahInputComponent, NoahTableComponent } from '@dandy1103/ui';
 import { catchError, of } from 'rxjs';
 import { SessionService } from '../../session.service';
 import { appHref, loadCatalog, type CatalogSystem } from '../../core/app-catalog';
@@ -71,7 +73,7 @@ interface PortalDocument {
 
 interface BoardColumn {
   label: string;
-  width: string;
+  compact?: boolean;
 }
 
 interface BoardCell {
@@ -96,9 +98,8 @@ const CHECK_IN_KEY = 'noah-portal-check-in';
 @Component({
   selector: 'noah-dashboard',
   standalone: true,
-  imports: [NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, NoahButtonComponent, NoahInputComponent, NoahTableComponent],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent {
   private readonly destroyRef = inject(DestroyRef);
@@ -196,10 +197,6 @@ export class DashboardComponent {
     return count || 1;
   });
 
-  readonly pageNumbers = computed(() => {
-    return Array.from({ length: this.pageCount() }, (_, index) => index + 1);
-  });
-
   readonly pageRows = computed(() => {
     const start = (this.page() - 1) * PAGE_SIZE;
     return this.filteredRows().slice(start, start + PAGE_SIZE);
@@ -208,30 +205,30 @@ export class DashboardComponent {
   readonly columns = computed((): BoardColumn[] => {
     if (this.panel() === 'notices') {
       return [
-        { label: '日期', width: '108px' },
-        { label: '主旨', width: '' },
-        { label: '發布單位', width: '96px' },
-        { label: '發布人', width: '88px' },
+        { label: '日期', compact: true },
+        { label: '主旨' },
+        { label: '發布單位', compact: true },
+        { label: '發布人', compact: true },
       ];
     }
     if (this.panel() === 'leave') {
       return [
-        { label: '申請人', width: '88px' },
-        { label: '假別', width: '72px' },
-        { label: '期間', width: '' },
-        { label: '狀態', width: '72px' },
+        { label: '申請人', compact: true },
+        { label: '假別', compact: true },
+        { label: '期間' },
+        { label: '狀態', compact: true },
       ];
     }
     if (this.panel() === 'notifications') {
       return [
-        { label: '日期', width: '108px' },
-        { label: '內容', width: '' },
+        { label: '日期', compact: true },
+        { label: '內容' },
       ];
     }
     return [
-      { label: '日期', width: '108px' },
-      { label: '文件', width: '' },
-      { label: '分類', width: '96px' },
+      { label: '日期', compact: true },
+      { label: '文件' },
+      { label: '分類', compact: true },
     ];
   });
 
@@ -358,20 +355,13 @@ export class DashboardComponent {
     this.page.set(1);
   }
 
-  setQuery(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
+  setQuery(value: string): void {
     this.query.set(value);
     this.page.set(1);
   }
 
   goPage(page: number): void {
     this.page.set(page);
-  }
-
-  shiftPage(offset: number): void {
-    const next = this.page() + offset;
-    if (next < 1 || next > this.pageCount()) return;
-    this.page.set(next);
   }
 
   shiftMonth(offset: number): void {

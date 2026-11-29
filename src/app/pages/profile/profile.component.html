@@ -1,8 +1,8 @@
-<section class="account-page" aria-labelledby="profile-title">
-  <h1 id="profile-title">個人資料</h1>
+<section class="noah-content-stack" aria-labelledby="profile-title">
+  <noah-page-heading id="profile-title" title="個人資料" />
   @if (state(); as current) {
     @if (current.status === 'ready') {
-      <dl class="noah-description-list noah-description-list--divided">
+      <dl class="noah-description-list noah-description-list--divided noah-description-list--framed">
         @for (row of rows(current.profile); track row.label) {
           <div>
             <dt>{{ row.label }}</dt>
@@ -11,11 +11,11 @@
         }
       </dl>
     } @else if (current.status === 'missing') {
-      <p>找不到你的員工資料。</p>
+      <p class="hint">找不到你的員工資料。</p>
     } @else if (current.status === 'failed') {
-      <p>個人資料載入失敗，請重新整理。</p>
+      <p class="hint">個人資料載入失敗，請重新整理。</p>
     } @else {
-      <p>載入中</p>
+      <p class="hint">載入中</p>
     }
   }
 </section>
