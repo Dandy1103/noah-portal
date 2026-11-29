@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "node ../noah-apps/scripts/dev.mjs portal 4300",
-    "dev": "node ../noah-apps/scripts/dev.mjs portal 4300",
+    "start": "node ../noah-dev/scripts/dev.mjs portal",
+    "dev": "node ../noah-dev/scripts/dev.mjs portal",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
@@ -20,8 +20,8 @@
     "@angular/platform-browser": "^17.3.0",
     "@angular/platform-browser-dynamic": "^17.3.0",
     "@angular/router": "^17.3.0",
-    "@dandy1103/common": "^0.1.0",
-    "@dandy1103/ui": "0.1.22",
+    "@dandy1103/common": "0.1.3",
+    "@dandy1103/ui": "0.1.55",
     "es-module-shims": "^1.5.12",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

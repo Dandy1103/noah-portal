@@ -1,5 +1,9 @@
 # Noah Portal 專案規則
 
+## 全 AP 共用規範
+
+修改前端程式前，先閱讀並遵守 [Noah 前端開發規則](../noah-dev/FRONTEND-DEVELOPMENT.md)。若同層沒有 `noah-dev`，請讀 [GitHub 上的同一份規則](https://github.com/Dandy1103/noah-dev/blob/develop/FRONTEND-DEVELOPMENT.md)。
+
 ## 對外文案
 
 - 介面、錯誤訊息與使用說明用台灣繁體中文。沿用產品既有用詞與品牌名稱。
