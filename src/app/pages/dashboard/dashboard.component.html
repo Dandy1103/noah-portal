@@ -1,103 +1,83 @@
-<div class="home">
-    <header class="home__bar">
-        <nav class="home__crumb" aria-label="麵包屑">
+<div class="u-grid u-gap-md">
+    <header class="noah-panel noah-dashboard-toolbar">
+        <nav class="noah-breadcrumb-list" aria-label="麵包屑">
             <ol>
-                <li><button type="button" (click)="show('notices')">首頁</button></li>
+                <li><button class="noah-text-link" type="button" (click)="show('notices')">首頁</button></li>
                 <li aria-current="page">{{ panelTitle }}</li>
             </ol>
         </nav>
-        <time [attr.datetime]="todayStamp">{{ todayLabel }}</time>
+        <time class="u-text-sm u-text-secondary" [attr.datetime]="todayStamp">{{ todayLabel }}</time>
     </header>
 
-    <div class="home__body">
-        <div class="home__sheet">
-        <nav class="home__menu" aria-label="資訊">
-            @for (feed of feeds(); track feed.id) {
-                <button type="button"
-                    [class.is-current]="panel() === feed.id"
-                    [attr.aria-current]="panel() === feed.id ? 'true' : null"
-                    (click)="show(feed.id)">
-                    <strong>
-                        {{ feed.title }}
-                        @if (feed.count) {
-                            <span class="home__count">{{ feed.count }}</span>
-                        }
-                    </strong>
-                    <span class="home__summary">{{ feed.summary }}</span>
-                </button>
-            }
-        </nav>
-
-        <div class="home__main">
-        <section class="home__board" aria-labelledby="board-title">
-            <h2 id="board-title">{{ panelTitle }}</h2>
-            <div class="home__tools">
-                <input type="search"
-                    [value]="query()"
-                    placeholder="搜尋"
-                    [attr.aria-label]="'搜尋' + panelTitle"
-                    (input)="setQuery($event)">
-            </div>
-            <div class="home__table">
-                <table>
-                    <colgroup>
-                        @for (column of columns(); track column.label) {
-                            <col [style.width]="column.width || null">
-                        }
-                    </colgroup>
-                    <thead>
-                        <tr>
-                            @for (column of columns(); track column.label) {
-                                <th scope="col">{{ column.label }}</th>
+    <div class="noah-dashboard-grid">
+        <div class="noah-split-panel">
+            <nav class="noah-section-nav" aria-label="資訊">
+                @for (feed of feeds(); track feed.id) {
+                    <button type="button" [attr.aria-current]="panel() === feed.id ? 'true' : null" (click)="show(feed.id)">
+                        <strong class="u-flex u-items-center u-gap-sm u-text-sm">
+                            {{ feed.title }}
+                            @if (feed.count) {
+                                <span class="noah-count-badge">{{ feed.count }}</span>
                             }
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @for (row of pageRows(); track row.key) {
+                        </strong>
+                        <span class="noah-section-nav__summary">{{ feed.summary }}</span>
+                    </button>
+                }
+            </nav>
+
+            <section class="u-min-w-0" aria-labelledby="board-title">
+                <h2 id="board-title" class="noah-section-header">{{ panelTitle }}</h2>
+                <div class="u-px-md u-py-sm">
+                    <noah-input type="search" [ngModel]="query()" (ngModelChange)="setQuery($event)"
+                        placeholder="搜尋" [ariaLabel]="'搜尋' + panelTitle" />
+                </div>
+                <noah-table variant="list" density="compact" [pager]="pageCount() > 1"
+                    [page]="page()" [pageCount]="pageCount()" (pageChange)="goPage($event)">
+                    <table aria-labelledby="board-title">
+                        <colgroup>
+                            @for (column of columns(); track column.label) {
+                                <col [class.u-table-span-2]="column.compact">
+                            }
+                        </colgroup>
+                        <thead>
                             <tr>
-                                @for (cell of row.cells; track $index) {
-                                    <td [class.is-warning]="cell.warning" [attr.title]="cell.text">
-                                        @if (cell.stamp) {
-                                            <time [attr.datetime]="cell.stamp">{{ cell.text }}</time>
-                                        } @else {
-                                            {{ cell.text }}
-                                        }
-                                    </td>
+                                @for (column of columns(); track column.label) {
+                                    <th scope="col">{{ column.label }}</th>
                                 }
                             </tr>
-                        }
-                    </tbody>
-                </table>
-                @if (!pageRows().length) {
-                    <p class="home__empty">找不到符合的內容</p>
-                }
-            </div>
-            @if (pageCount() > 1) {
-                <nav class="home__pager" aria-label="換頁">
-                    <button type="button" aria-label="上一頁" (click)="shiftPage(-1)" [disabled]="page() === 1">‹</button>
-                    @for (number of pageNumbers(); track number) {
-                        <button type="button"
-                            [class.is-current]="number === page()"
-                            [attr.aria-current]="number === page() ? 'page' : null"
-                            [attr.aria-label]="'第 ' + number + ' 頁'"
-                            (click)="goPage(number)">{{ number }}</button>
-                    }
-                    <button type="button" aria-label="下一頁" (click)="shiftPage(1)" [disabled]="page() === pageCount()">›</button>
-                </nav>
-            }
-        </section>
-        </div>
+                        </thead>
+                        <tbody>
+                            @for (row of pageRows(); track row.key) {
+                                <tr>
+                                    @for (cell of row.cells; track $index) {
+                                        <td [class.u-text-warning]="cell.warning" [class.u-font-semibold]="cell.warning"
+                                            [attr.title]="cell.text">
+                                            @if (cell.stamp) {
+                                                <time class="u-text-secondary" [attr.datetime]="cell.stamp">{{ cell.text }}</time>
+                                            } @else {
+                                                {{ cell.text }}
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            } @empty {
+                                <tr><td [attr.colspan]="columns().length" class="u-text-secondary">找不到符合的內容</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </noah-table>
+            </section>
         </div>
 
-        <aside class="home__aside">
-            <section class="home__badge" aria-label="員工證">
-                <header class="home__badge-head">
+        <aside class="noah-panel noah-panel--muted noah-dashboard-sidebar">
+            <section class="noah-identity-card" aria-label="員工證">
+                <header>
                     <strong>NOAH</strong>
-                    <p>員工證</p>
+                    <p class="u-m-0 u-text-xs">員工證</p>
                 </header>
-                <span class="home__photo" aria-hidden="true">{{ initial }}</span>
-                <h2>{{ displayName }}</h2>
-                <dl>
+                <span class="noah-identity-card__avatar" aria-hidden="true">{{ initial }}</span>
+                <h2 class="u-m-0 u-px-md u-text-lg">{{ displayName }}</h2>
+                <dl class="noah-stat-list u-px-md u-text-sm">
                     @if (employeeNumber) {
                         <div>
                             <dt>編號</dt>
@@ -117,12 +97,12 @@
                 </dl>
             </section>
 
-            <section class="home__checkin" aria-labelledby="checkin-title">
-                <header>
-                    <h2 id="checkin-title">出勤</h2>
-                    <time [attr.datetime]="clockLabel">現在 {{ clockLabel }}</time>
+            <section class="noah-panel noah-panel--compact" aria-labelledby="checkin-title">
+                <header class="noah-dashboard-toolbar">
+                    <h2 id="checkin-title" class="u-m-0 u-text-sm">出勤</h2>
+                    <time class="u-text-xs u-text-secondary" [attr.datetime]="clockLabel">現在 {{ clockLabel }}</time>
                 </header>
-                <dl>
+                <dl class="noah-stat-list u-text-sm">
                     <div>
                         <dt>上班卡</dt>
                         <dd>{{ punch().arrivedAt || '—' }}</dd>
@@ -136,36 +116,35 @@
                         <dd>{{ hoursLabel }}</dd>
                     </div>
                 </dl>
-                <button type="button" (click)="punchClock()" [disabled]="!!punch().leftAt">{{ punchAction }}</button>
+                <noah-button class="u-w-full" type="button" [message]="punchAction"
+                    (click)="punchClock()" [disabled]="!!punch().leftAt" />
             </section>
 
-            <section class="home__calendar" aria-labelledby="calendar-title">
-                <header class="home__calendar-bar">
-                    <h2 id="calendar-title">公司行事曆</h2>
-                    <div class="home__calendar-nav">
-                        <button type="button" (click)="shiftMonth(-1)">上月</button>
-                        <span>{{ monthLabel() }}</span>
-                        <button type="button" (click)="shiftMonth(1)">下月</button>
-                    </div>
-                </header>
-                <div class="home__calendar-grid">
+            <section class="noah-panel noah-panel--compact u-grid u-gap-sm" aria-labelledby="calendar-title">
+                <h2 id="calendar-title" class="u-m-0 u-text-sm">公司行事曆</h2>
+                <div class="u-flex u-items-center u-justify-between u-text-xs">
+                    <button type="button" class="noah-calendar-step" (click)="shiftMonth(-1)">上月</button>
+                    <span aria-live="polite">{{ monthLabel() }}</span>
+                    <button type="button" class="noah-calendar-step" (click)="shiftMonth(1)">下月</button>
+                </div>
+                <div class="noah-calendar-grid">
                     @for (weekday of weekdays; track weekday) {
-                        <span class="home__weekday">{{ weekday }}</span>
+                        <span class="u-text-xs u-text-secondary">{{ weekday }}</span>
                     }
                     @for (cell of monthDays(); track $index) {
                         @if (cell.day) {
-                            <button type="button" class="home__day"
-                                [class.is-today]="cell.isToday"
-                                [class.has-event]="cell.titles.length"
-                                [class.is-picked]="selectedStamp() === cell.stamp"
+                            <button type="button" class="noah-calendar-grid__day"
+                                [attr.aria-current]="cell.isToday ? 'date' : null"
+                                [attr.data-has-events]="cell.titles.length ? '' : null"
+                                [attr.aria-pressed]="selectedStamp() === cell.stamp"
                                 (click)="pickDay(cell.stamp)">{{ cell.day }}</button>
                         } @else {
-                            <span class="home__day home__day--empty"></span>
+                            <span aria-hidden="true"></span>
                         }
                     }
                 </div>
                 @if (selectedStamp()) {
-                    <p class="home__calendar-note">
+                    <p class="u-m-0 u-text-sm u-text-secondary" aria-live="polite">
                         @if (selectedEvents().length) {
                             {{ selectedEvents().join('、') }}
                         } @else {
@@ -175,18 +154,19 @@
                 }
             </section>
 
-            <section class="home__apps" aria-labelledby="apps-title">
-                <h2 id="apps-title">所有服務</h2>
-                <ul>
+            <section class="noah-panel noah-panel--compact noah-dashboard-sidebar-wide u-grid u-gap-sm"
+                aria-labelledby="apps-title">
+                <h2 id="apps-title" class="u-m-0 u-text-sm">所有服務</h2>
+                <ul class="noah-tile-grid u-list-none">
                     @for (service of services(); track service.label) {
                         <li>
                             @if (service.href; as href) {
-                                <a class="home__service" [href]="href">
+                                <a class="noah-tile-grid__item" [href]="href">
                                     <ng-container *ngTemplateOutlet="serviceGlyph; context: { icon: service.icon }"></ng-container>
                                     <span>{{ service.label }}</span>
                                 </a>
                             } @else {
-                                <span class="home__service home__service--closed">
+                                <span class="noah-tile-grid__item">
                                     <ng-container *ngTemplateOutlet="serviceGlyph; context: { icon: service.icon }"></ng-container>
                                     <span>{{ service.label }}</span>
                                 </span>
@@ -200,7 +180,7 @@
 </div>
 
 <ng-template #serviceGlyph let-icon="icon">
-    <span class="home__glyph">
+    <span class="noah-tile-grid__icon">
         @switch (icon) {
             @case ('hrm') {
                 <svg viewBox="0 0 24 24" aria-hidden="true">

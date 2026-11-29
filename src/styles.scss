@@ -1,24 +1,8 @@
-@use 'sass:meta';
+@use '@dandy1103/ui/styles/reset';
 @use '@dandy1103/ui/styles/controls' as ui;
-@use './styles/main';
+@use '@dandy1103/ui/styles/utilities';
+@use '@dandy1103/ui/styles/panels';
+@use '@dandy1103/ui/styles/dashboard';
+@use '@dandy1103/ui/styles/button';
 
-// Keep the profile layout on the published package until it exports the mixin.
-@if meta.mixin-exists('description-list', $module: 'ui') {
-  @include ui.description-list;
-} @else {
-  .noah-description-list { margin: 0; }
-  .noah-description-list > div {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: 16px;
-    padding: 12px 16px;
-  }
-  .noah-description-list > div > :where(dt, dd) {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-  .noah-description-list > div > dt { color: var(--color-text-secondary, #64748b); }
-  .noah-description-list--divided > div + div {
-    border-top: 1px solid var(--color-border, #e2e8f0);
-  }
-}
+@include ui.description-list;
