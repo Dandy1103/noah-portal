@@ -17,7 +17,7 @@ Noah Portal 是一套企業內部入口平台，目標是建立統一的系統�
 | 技術 | 用途 |
 |---|---|
 | Angular 17 | 前端框架 |
-| Java 21、Spring Boot、Maven | Portal 與 HRM 各自啟動後端 |
+| noah-core | 登入、API 與資料庫 |
 | TypeScript | 開發語言 |
 | SCSS | 樣式管理 |
 | RxJS | 非同步資料流處理 |
@@ -39,36 +39,19 @@ Noah Portal 是一套企業內部入口平台，目標是建立統一的系統�
 
 ## 4. 專案架構
 
-採用 Feature-Based Architecture，依照業務功能劃分模組。
+畫面放在 `pages`。Header、Navbar、Sidebar 由 Shell 渲染，Portal 不放 layout。
 
 ```text
-src/
-└── app/
-    ├── core/
-    │   ├── guards/
-    │   ├── interceptors/
-    │   ├── models/
-    │   └── services/
-    │
-    ├── shared/
-    │   ├── components/
-    │   ├── directives/
-    │   └── pipes/
-    │
-    ├── layout/
-    │   ├── header/
-    │   ├── sidebar/
-    │   └── main-layout/
-    │
-    ├── features/
-    │   ├── dashboard/
-    │   ├── applications/
-    │   ├── profile/
-    │   ├── notifications/
-    │   ├── auth/
-    │   └── settings/
-    │
-    └── app.routes.ts
+src/app/
+├── pages/
+│   ├── dashboard/
+│   ├── login/
+│   ├── permissions/
+│   └── profile/
+├── core/
+├── session.service.ts
+├── app.routes.ts
+└── remote.routes.ts
 ```
 
 ## 5. Git 開發規範
@@ -194,7 +177,7 @@ npm install
 啟動開發伺服器：
 
 ```bash
-ng serve
+npm start
 ```
 
 執行建置：
@@ -215,61 +198,18 @@ ng test
 
 目前專案以 Portal 基礎架構及核心功能為主要開發目標，後續將逐步擴充企業內部應用整合能力。
 
-## 10. Keycloak 單一登入
+## 10. 登入與上線
 
-新網站部署、HRM 上線與常見錯誤請看 [網站部署手冊](docs/DEPLOYMENT.md)。安裝 UI 套件的 GitHub 金鑰看 [GitHub Packages 金鑰](docs/github-packages.md)。
+Portal 是前端 remote。登入與 API 由 `noah-core` 提供，本機透過和 noah-apps 相同的 proxy 轉送到 develop Core。這個 repo 不需要 `.env.local`、本機 Keycloak、JDK 或資料庫設定。
 
-### 本機驗證
-
-本機跟線上同一套登入（Cloud-IAM `noah-identity`）。步驟、回呼網址、`.env.local` 填法看 [網站部署手冊 → 本機登入](docs/DEPLOYMENT.md#本機登入跟線上同一套-cloud-iam)。
-
-準備 Node.js 20.12+、Git。Portal 與 HRM 的 `npm start` 都使用 noah-apps 的 federated 啟動流程：啟動或沿用 Shell、編譯 app remote，再由 Shell 路由開啟。登入和 API 經 proxy 轉送到 develop Core，不需啟動本機 Core 或在 app 專案安裝 JDK。
+本機步驟看 [網站部署手冊 → 本機登入](docs/DEPLOYMENT.md#本機登入跟線上同一套-cloud-iam)。安裝 UI 套件的 GitHub 金鑰看 [GitHub Packages 金鑰](docs/github-packages.md)。
 
 ```cmd
 npm start
 ```
 
-執行 `npm start` 後會開啟 [本機 Portal](http://localhost:4200/portal)，HRM 則會開啟 `http://localhost:4200/hrm`。
+執行後開啟 [本機 Portal](http://localhost:4200/portal)。
 
-Core 啟動時會執行資料庫遷移，請先確認 Core 已連線到預期的資料庫，再啟動前端。
+推上 `develop` 或 `main` 後，`.github/workflows/publish-platform.yml` 會編譯前端並發布成品。`develop` 會通知 `noah-platform` 更新該頻道。使用者從 Shell 的 `/portal` 進入，靜態檔在 `/remotes/portal/`。Platform 的組裝與 Railway 變數看 [noah-platform](https://github.com/Dandy1103/noah-platform)。
 
-### Railway 設定
-
-Portal 使用根目錄的 `Dockerfile`，健康檢查路徑為 `/healthz`。品牌登入頁在 `noah-keycloak`，不在這個 repo。帳號建好之前，不要改 noah-core 的 `OIDC_ISSUER_URL`。本機若沒有 `.env.local`、改走本機 Keycloak，image 也是從旁邊的 `noah-keycloak` 建。
-
-| 變數 | 值 |
-|---|---|
-| `APP_ORIGIN` | Portal 的 HTTPS 網址，例如 `https://noahportal.dandy-cheng.com` |
-| `OIDC_ISSUER_URL` | Keycloak realm 的 HTTPS 網址，例如 `https://login.dandy-cheng.com/realms/noah-identity` |
-| `OIDC_CLIENT_ID` | Keycloak client ID |
-| `OIDC_CLIENT_SECRET` | Keycloak client secret |
-| `DATABASE_URL` | Portal 員工資料庫的 PostgreSQL 連線網址 |
-
-Portal 和 HRM 登出時會結束目前網站的工作階段，再透過 Keycloak 結束單一登入並回到 Keycloak 登入頁。
-
-### 員工資料
-
-用 Keycloak 管理登入帳號，用 Portal 的 PostgreSQL 存員工編號、姓名、部門和在職狀態。員工登入後可以在工作台看到自己的紀錄。
-
-在 Keycloak 建立員工帳號後，從使用者頁面複製 **ID**。用這個 ID 把該帳號和員工資料連起來：
-
-```powershell
-.\mvnw.cmd package
-java -jar target/noah-portal.jar link E00123 '測試員工' '資訊部' '<Keycloak 使用者 ID>'
-```
-
-員工帳號管理由 HRM 提供。Portal 如需顯示同一份員工資料，請使用同一個 Keycloak realm 與員工資料庫。
-
-員工資料表由 HRM 的 Flyway 遷移維護。Portal 的 `DATABASE_URL` 指向已完成遷移的 PostgreSQL。有資料表變更時，先部署 HRM 並確認遷移成功，再部署需要新欄位的 Portal。
-
-### 帳號管理
-
-HRM 用身分證字號建立 Keycloak 登入帳號，員工資料仍使用員工編號。新增時會驗證字號的格式和檢查碼。員工首次登入需更改初始密碼。已由 HRM 管理的員工可在修改帳號時填入新字號。以 CLI 手動連結的帳號可在 Keycloak 管理介面修改。 [國民身分證統一編號檢查方法](https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg027242/ch04/type2/gov30/num8/images/BB.pdf)
-
-線上環境若要讓 HRM 更新登入字號，在 Keycloak 的 **Realm settings → User profile → username** 將編輯權限設為 **Admin**，並在 **Realm settings → Login** 開啟 **Edit username**。已登入的員工可照常自行變更密碼。 [Keycloak 使用者屬性設定](https://www.keycloak.org/docs/latest/server_admin/#_user-profile)
-
-在 Portal 使用的 Keycloak realm 另建一個管理 client，例如 `noah-hrm-management`。開啟 **Client authentication** 和 **Service accounts roles**，關閉 **Standard flow** 與 **Direct access grants**。在 **Service account roles** 指派 `realm-management` 的 `manage-users`，並在該 client 的專用 scope 允許這個角色。 [Keycloak Service Account 設定](https://www.keycloak.org/docs/latest/server_admin/#_service_accounts)
-
-Keycloak 26.8.2 的管理 API 也需要 `kc-admin-api`。在管理 client 的 **Client scopes** 把它加成 **Default**。 [Keycloak 升級說明](https://www.keycloak.org/docs/26.8.2/upgrading/)
-
-把管理 client 的 ID 和 secret 設成 Portal 後端的 `HRM_KEYCLOAK_CLIENT_ID` 與 `HRM_KEYCLOAK_CLIENT_SECRET`。本機放 `.env.keycloak`，線上放 Portal 服務的 Railway Variables。
+員工資料、Keycloak 與帳號管理的環境變數在 `noah-core`。

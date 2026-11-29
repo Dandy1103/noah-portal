@@ -2,7 +2,7 @@
   <h1 id="profile-title">個人資料</h1>
   @if (state(); as current) {
     @if (current.status === 'ready') {
-      <dl>
+      <dl class="noah-description-list noah-description-list--divided">
         @for (row of rows(current.profile); track row.label) {
           <div>
             <dt>{{ row.label }}</dt>
