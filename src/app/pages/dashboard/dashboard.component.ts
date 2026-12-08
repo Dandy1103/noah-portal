@@ -3,7 +3,14 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { NoahButtonComponent, NoahInputComponent, NoahTableComponent } from '@dandy1103/ui';
+import {
+  NoahButtonComponent,
+  NoahInputComponent,
+  NoahTableComponent,
+  NoahTableHeaderComponent,
+  NoahTableRowsComponent,
+} from '@dandy1103/ui';
+import type { NoahTableCell, NoahTableHeader, NoahTableRow } from '@dandy1103/ui';
 import { catchError, of } from 'rxjs';
 import { SessionService } from '../../session.service';
 import { appHref, loadCatalog, type CatalogSystem } from '../../core/app-catalog';
@@ -71,22 +78,6 @@ interface PortalDocument {
   kind: string;
 }
 
-interface BoardColumn {
-  label: string;
-  compact?: boolean;
-}
-
-interface BoardCell {
-  text: string;
-  stamp: string;
-  warning: boolean;
-}
-
-interface BoardRow {
-  key: string;
-  cells: BoardCell[];
-}
-
 interface PunchCard {
   arrivedAt: string | null;
   leftAt: string | null;
@@ -98,7 +89,15 @@ const CHECK_IN_KEY = 'noah-portal-check-in';
 @Component({
   selector: 'noah-dashboard',
   standalone: true,
-  imports: [FormsModule, NgTemplateOutlet, NoahButtonComponent, NoahInputComponent, NoahTableComponent],
+  imports: [
+    FormsModule,
+    NgTemplateOutlet,
+    NoahButtonComponent,
+    NoahInputComponent,
+    NoahTableComponent,
+    NoahTableHeaderComponent,
+    NoahTableRowsComponent,
+  ],
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent {
@@ -202,33 +201,33 @@ export class DashboardComponent {
     return this.filteredRows().slice(start, start + PAGE_SIZE);
   });
 
-  readonly columns = computed((): BoardColumn[] => {
+  readonly columns = computed((): NoahTableHeader[] => {
     if (this.panel() === 'notices') {
       return [
-        { label: '日期', compact: true },
+        { label: '日期', span: 2 },
         { label: '主旨' },
-        { label: '發布單位', compact: true },
-        { label: '發布人', compact: true },
+        { label: '發布單位', span: 2 },
+        { label: '發布人', span: 2 },
       ];
     }
     if (this.panel() === 'leave') {
       return [
-        { label: '申請人', compact: true },
-        { label: '假別', compact: true },
+        { label: '申請人', span: 2 },
+        { label: '假別', span: 2 },
         { label: '期間' },
-        { label: '狀態', compact: true },
+        { label: '狀態', span: 2 },
       ];
     }
     if (this.panel() === 'notifications') {
       return [
-        { label: '日期', compact: true },
+        { label: '日期', span: 2 },
         { label: '內容' },
       ];
     }
     return [
-      { label: '日期', compact: true },
+      { label: '日期', span: 2 },
       { label: '文件' },
-      { label: '分類', compact: true },
+      { label: '分類', span: 2 },
     ];
   });
 
@@ -383,7 +382,7 @@ export class DashboardComponent {
     this.savePunch(next);
   }
 
-  private rowsFor(panel: InfoPanel): BoardRow[] {
+  private rowsFor(panel: InfoPanel): NoahTableRow[] {
     if (panel === 'notices') {
       return this.notices.map((notice) => ({
         key: notice.stamp + notice.title,
@@ -425,13 +424,16 @@ export class DashboardComponent {
     }));
   }
 
-  private cell(text: string, stamp = '', warning = false): BoardCell {
-    return { text, stamp, warning };
+  private cell(text: string, stamp = '', warning = false): NoahTableCell {
+    return { text, stamp, warning, title: text };
   }
 
-  private matches(row: BoardRow, keyword: string): boolean {
+  private matches(row: NoahTableRow, keyword: string): boolean {
     if (!keyword) return true;
-    return row.cells.some((item) => item.text.includes(keyword));
+    return row.cells.some((item) => {
+      const text = typeof item === 'object' && item ? item.text : String(item ?? '');
+      return text.includes(keyword);
+    });
   }
 
   private savePunch(card: PunchCard): void {

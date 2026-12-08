@@ -31,40 +31,16 @@
                     <noah-input type="search" [ngModel]="query()" (ngModelChange)="setQuery($event)"
                         placeholder="搜尋" [ariaLabel]="'搜尋' + panelTitle" />
                 </div>
-                <noah-table variant="list" density="compact" [pager]="pageCount() > 1"
-                    [page]="page()" [pageCount]="pageCount()" (pageChange)="goPage($event)">
-                    <table aria-labelledby="board-title">
-                        <colgroup>
-                            @for (column of columns(); track column.label) {
-                                <col [class.u-table-span-2]="column.compact">
-                            }
-                        </colgroup>
-                        <thead>
-                            <tr>
-                                @for (column of columns(); track column.label) {
-                                    <th scope="col">{{ column.label }}</th>
-                                }
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (row of pageRows(); track row.key) {
-                                <tr>
-                                    @for (cell of row.cells; track $index) {
-                                        <td [class.u-text-warning]="cell.warning" [class.u-font-semibold]="cell.warning"
-                                            [attr.title]="cell.text">
-                                            @if (cell.stamp) {
-                                                <time class="u-text-secondary" [attr.datetime]="cell.stamp">{{ cell.text }}</time>
-                                            } @else {
-                                                {{ cell.text }}
-                                            }
-                                        </td>
-                                    }
-                                </tr>
-                            } @empty {
-                                <tr><td [attr.colspan]="columns().length" class="u-text-secondary">找不到符合的內容</td></tr>
-                            }
-                        </tbody>
-                    </table>
+                <noah-table
+                    variant="list"
+                    density="compact"
+                    [pager]="pageCount() > 1"
+                    [page]="page()"
+                    [pageCount]="pageCount()"
+                    (pageChange)="goPage($event)"
+                    ariaLabelledby="board-title">
+                    <noah-table-header [columns]="columns()" />
+                    <noah-table-rows [rows]="pageRows()" emptyText="找不到符合的內容" />
                 </noah-table>
             </section>
         </div>
