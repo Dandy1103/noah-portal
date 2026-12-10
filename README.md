@@ -213,3 +213,7 @@ npm start
 推上 `develop` 或 `main` 後，`.github/workflows/publish-platform.yml` 會編譯前端並發布成品。`develop` 會通知 `noah-platform` 更新該頻道。使用者從 Shell 的 `/portal` 進入，靜態檔在 `/remotes/portal/`。Platform 的組裝與 Railway 變數看 [noah-platform](https://github.com/Dandy1103/noah-platform)。
 
 員工資料、Keycloak 與帳號管理的環境變數在 `noah-core`。
+
+## API 與資料庫環境
+
+本專案本機只啟動前端 remote 或 Shell，不啟動 `noah-core`，也不使用本機 PostgreSQL。`/api`、登入與資料透過 dev proxy 連到 `noah-core` develop 與 dev DB。本專案不需要 `.env.local`。
