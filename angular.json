@@ -76,7 +76,7 @@
 					}
 				},
 				"esbuild": {
-					"builder": "@angular-devkit/build-angular:application",
+          "builder": "@angular/build:application",
 					"options": {
 						"outputPath": "dist/noah-portal",
 						"index": "src/index.html",
